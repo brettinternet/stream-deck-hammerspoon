@@ -44,11 +44,15 @@ local function isAppearanceValue(value)
   return isBoundedText(value, 16)
 end
 
-local function isPresentationState(value)
+local function isFiniteNumber(value)
   return type(value) == "number"
     and value == value
     and value ~= math.huge
     and value ~= -math.huge
+end
+
+local function isPresentationState(value)
+  return isFiniteNumber(value)
     and value == math.floor(value)
     and value >= 0
     and value <= 3
@@ -81,10 +85,7 @@ local function isFeedbackMessage(value)
 end
 
 local function isFeedbackDuration(value)
-  return type(value) == "number"
-    and value == value
-    and value ~= math.huge
-    and value ~= -math.huge
+  return isFiniteNumber(value)
     and value >= MIN_FEEDBACK_DURATION_MS
     and value <= MAX_FEEDBACK_DURATION_MS
 end
@@ -120,8 +121,7 @@ local function isAppearance(value)
   if value.backgroundColor ~= nil and not isAppearanceColor(value.backgroundColor) then
     return false
   end
-  if value.progress ~= nil and (type(value.progress) ~= "number" or value.progress ~= value.progress
-      or value.progress == math.huge or value.progress == -math.huge
+  if value.progress ~= nil and (not isFiniteNumber(value.progress)
       or value.progress < 0 or value.progress > 1) then
     return false
   end
@@ -136,10 +136,7 @@ local function isAppearance(value)
   end
   if value.value ~= nil and (
       not isAppearanceValue(value.value)
-      or type(value.indicator) ~= "number"
-      or value.indicator ~= value.indicator
-      or value.indicator == math.huge
-      or value.indicator == -math.huge
+      or not isFiniteNumber(value.indicator)
       or value.indicator < 0
       or value.indicator > 100
       or value.foregroundColor ~= nil
