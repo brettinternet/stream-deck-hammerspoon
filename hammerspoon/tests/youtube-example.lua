@@ -24,9 +24,12 @@ return function(test, load_fixture, context, assertTrue, assertFalse, assertEqua
 
     local fake_hs = {
       application = {
-        get = function(bundle_id)
+        get = function()
+          error("hs.application.get must not be used for bundle ID lookup")
+        end,
+        applicationsForBundleID = function(bundle_id)
           assertEqual(bundle_id, "org.chromium.Chromium", "YouTube must target Chromium")
-          return browser
+          return browser and { browser } or {}
         end,
         frontmostApplication = function()
           return frontmost
@@ -120,7 +123,10 @@ return function(test, load_fixture, context, assertTrue, assertFalse, assertEqua
     local fake_hs = {
       application = {
         get = function()
-          return browser
+          error("hs.application.get must not be used for bundle ID lookup")
+        end,
+        applicationsForBundleID = function()
+          return browser and { browser } or {}
         end,
         frontmostApplication = function()
           return nil

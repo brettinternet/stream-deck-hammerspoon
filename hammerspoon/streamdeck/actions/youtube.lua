@@ -35,11 +35,12 @@ local function require_hammerspoon_api(namespace, method_name)
 end
 
 local function browser_application()
-  require_hammerspoon_api("application", "get")
-  local ok, application = pcall(hs.application.get, browser_bundle_id)
+  require_hammerspoon_api("application", "applicationsForBundleID")
+  local ok, applications = pcall(hs.application.applicationsForBundleID, browser_bundle_id)
   if not ok then
-    error("failed to find Chromium: " .. tostring(application))
+    error("failed to find Chromium: " .. tostring(applications))
   end
+  local application = type(applications) == "table" and applications[1] or nil
   if not application or type(application.isRunning) ~= "function" then
     return nil
   end

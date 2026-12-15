@@ -374,13 +374,16 @@ test("application example toggles focused and configured applications", function
       frontmostApplication = function()
         return frontmost
       end,
-      get = function(bundle_id)
+      get = function()
+        error("hs.application.get must not be used for bundle ID lookup")
+      end,
+      applicationsForBundleID = function(bundle_id)
         get_calls = get_calls + 1
         if get_error then
           error(get_error)
         end
         assertEqual(bundle_id, "com.example.Editor", "configured lookup must use the bundle ID")
-        return configured
+        return configured and { configured } or {}
       end,
       launchOrFocusByBundleID = function(bundle_id)
         launch_calls = launch_calls + 1
