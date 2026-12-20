@@ -26,8 +26,12 @@ local function read_frame(value, description)
     error("failed to read " .. description .. " frame: expected table")
   end
   for _, field in ipairs({ "x", "y", "w", "h" }) do
-    if type(value[field]) ~= "number" then
-      error("failed to read " .. description .. " frame: expected numeric " .. field)
+    local number = value[field]
+    if type(number) ~= "number"
+      or number ~= number
+      or number == math.huge
+      or number == -math.huge then
+      error("failed to read " .. description .. " frame: expected finite numeric " .. field)
     end
   end
   return value
