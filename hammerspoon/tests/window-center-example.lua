@@ -141,6 +141,23 @@ return function(test, load_fixture, context, assertTrue, assertFalse, assertEqua
       action.press(action_context)
     end, "failed to read window frame")
     assertEqual(action_context.refreshes, 0)
+
+    focused = {
+      screen = function(self)
+        return {
+          frame = function(self)
+            return { x = 0, y = 0, w = math.huge, h = 700 }
+          end,
+        }
+      end,
+      frame = function(self)
+        return { x = 100, y = 100, w = 400, h = 300 }
+      end,
+    }
+    assertError(function()
+      action.press(action_context)
+    end, "expected finite numeric w")
+    assertEqual(action_context.refreshes, 0)
  
     focused = {
       screen = function(self)
